@@ -1,0 +1,22 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "João Silva",
+      "email": "joao@example.com",
+      "password": "teste123"
+    }
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "title": "Conta de teste",
+      "content": "Use joao@example.com com a senha teste123 para entrar rapido, ou crie uma nova conta pela tela de cadastro.",
+      "image": null,
+      "authorId": 1,
+      "createdAt": "2026-05-18T12:10:00.000Z",
+      "authorName": "João Silva",
+      "likesCount": 5
+    }
+  ]
+}

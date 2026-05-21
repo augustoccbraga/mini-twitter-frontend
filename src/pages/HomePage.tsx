@@ -58,7 +58,9 @@ function getApiErrorMessage(error: unknown, fallback: string) {
 export function HomePage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
-  const [likedPostIds, setLikedPostIds] = useState<number[]>([]);
+  const [likedPostIdsByKey, setLikedPostIdsByKey] = useState<
+    Record<string, number[]>
+  >({});
   const [likingPostId, setLikingPostId] = useState<number | null>(null);
   const [updatingPostId, setUpdatingPostId] = useState<number | null>(null);
   const [deletingPostId, setDeletingPostId] = useState<number | null>(null);
@@ -79,24 +81,30 @@ export function HomePage() {
     return `mini-twitter-liked-posts:${user.id}`;
   }, [user]);
 
-  useEffect(() => {
+  const likedPostIds = useMemo(() => {
     if (!likedPostsStorageKey) {
-      setLikedPostIds([]);
-      return;
+      return [];
+    }
+
+    if (likedPostIdsByKey[likedPostsStorageKey]) {
+      return likedPostIdsByKey[likedPostsStorageKey];
     }
 
     const savedLikedPosts = localStorage.getItem(likedPostsStorageKey);
-    setLikedPostIds(savedLikedPosts ? JSON.parse(savedLikedPosts) : []);
-  }, [likedPostsStorageKey]);
+    return savedLikedPosts ? (JSON.parse(savedLikedPosts) as number[]) : [];
+  }, [likedPostIdsByKey, likedPostsStorageKey]);
 
   function persistLikedPosts(nextLikedPostIds: number[]) {
-    setLikedPostIds(nextLikedPostIds);
-
     if (likedPostsStorageKey) {
       localStorage.setItem(
         likedPostsStorageKey,
         JSON.stringify(nextLikedPostIds),
       );
+
+      setLikedPostIdsByKey((current) => ({
+        ...current,
+        [likedPostsStorageKey]: nextLikedPostIds,
+      }));
     }
   }
 
@@ -352,7 +360,7 @@ export function HomePage() {
       clearAuth();
       useAuthStore.persist.clearStorage();
       localStorage.removeItem("mini-twitter-auth");
-      setLikedPostIds([]);
+      setLikedPostIdsByKey({});
 
       await queryClient.invalidateQueries({ queryKey: ["posts-feed"] });
     },

@@ -1,14 +1,26 @@
 import axios from "axios";
 import { useAuthStore } from "../stores/auth-store";
+import { mockApi } from "./mock-api";
 
-export const api = axios.create({
+type ApiResponse<T> = {
+  data: T;
+};
+
+type ApiClient = {
+  get: <T>(url: string) => Promise<ApiResponse<T>>;
+  post: <T>(url: string, data?: unknown) => Promise<ApiResponse<T>>;
+  put: <T>(url: string, data?: unknown) => Promise<ApiResponse<T>>;
+  delete: <T>(url: string) => Promise<ApiResponse<T>>;
+};
+
+const remoteApi = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-api.interceptors.request.use((config) => {
+remoteApi.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token;
 
   if (token) {
@@ -18,7 +30,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-api.interceptors.response.use(
+remoteApi.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
@@ -33,3 +45,8 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+export const api =
+  import.meta.env.VITE_USE_MOCK_API === "true"
+    ? mockApi
+    : (remoteApi as ApiClient);

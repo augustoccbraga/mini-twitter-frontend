@@ -170,6 +170,7 @@ type ApiErrorResponse = {
 type FeedbackState = {
   type: "error" | "success";
   text: string;
+  tab: AuthTab;
 } | null;
 
 function getApiErrorMessage(error: unknown, fallback: string) {
@@ -260,10 +261,6 @@ export function AuthPage() {
     setSearchParams(nextSearchParams, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  useEffect(() => {
-    setFeedback(null);
-  }, [activeTab]);
-
   function handleTabChange(nextTab: AuthTab) {
     const nextSearchParams = new URLSearchParams(searchParams);
     nextSearchParams.set("mode", nextTab);
@@ -282,6 +279,7 @@ export function AuthPage() {
     onError: (error) => {
       setFeedback({
         type: "error",
+        tab: activeTab,
         text: getApiErrorMessage(error, "Não foi possível fazer login."),
       });
     },
@@ -300,6 +298,7 @@ export function AuthPage() {
       setAuth(data);
       setFeedback({
         type: "success",
+        tab: activeTab,
         text: "Conta criada com sucesso. Redirecionando...",
       });
       navigate("/", { replace: true });
@@ -307,6 +306,7 @@ export function AuthPage() {
     onError: (error) => {
       setFeedback({
         type: "error",
+        tab: activeTab,
         text: getApiErrorMessage(
           error,
           "Não foi possível concluir o cadastro.",
@@ -335,13 +335,15 @@ export function AuthPage() {
 
   const isSubmitting = loginMutation.isPending || registerMutation.isPending;
   const resolvedFeedback =
-    feedback ??
-    (authReasonMessage
+    feedback?.tab === activeTab
+      ? feedback
+      : authReasonMessage
       ? {
           type: "error" as const,
+          tab: activeTab,
           text: authReasonMessage,
         }
-      : null);
+      : null;
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
